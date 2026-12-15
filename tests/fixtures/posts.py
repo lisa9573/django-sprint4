@@ -29,13 +29,16 @@ def posts_with_unpublished_category(mixer: Mixer, user: Model):
 
 
 @pytest.fixture
-def future_posts(mixer: Mixer, user: Model):
+def future_posts(mixer: Mixer, user, published_category):
     date_later_now = (
         timezone.now() + timedelta(days=date)
         for date in range(1, 11)
     )
     return mixer.cycle(N_PER_FIXTURE).blend(
-        "blog.Post", author=user, pub_date=date_later_now
+        "blog.Post",
+        author=user,
+        category=published_category,
+        pub_date=date_later_now,
     )
 
 
@@ -68,7 +71,7 @@ def post_with_another_category(
 
 @pytest.fixture
 def post_of_another_author(
-    mixer: Mixer, user, another_user,  published_location, published_category
+    mixer: Mixer, user, another_user, published_location, published_category
 ):
     assert user.id != another_user.id
     return mixer.blend(
