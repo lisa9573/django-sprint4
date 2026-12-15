@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+  Страница пользователя {{ profile.username }}
+{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5 text-center">
+    Страница пользователя {{ profile.username }}
+  </h1>
+
+  <small>
+    <ul class="list-group list-group-horizontal justify-content-center mb-3">
+      <li class="list-group-item text-muted">
+        Имя: {{ profile.first_name|default:"не указано" }}
+      </li>
+      <li class="list-group-item text-muted">
+        Фамилия: {{ profile.last_name|default:"не указана" }}
+      </li>
+      <li class="list-group-item text-muted">
+        Регистрация: {{ profile.date_joined }}
+      </li>
+      <li class="list-group-item text-muted">
+        Роль: {% if profile.is_staff %}Админ{% else %}Пользователь{% endif %}
+      </li>
+    </ul>
+
+    {% if is_owner %}
+      <div class="d-flex justify-content-center mb-3">
+        <a class="btn btn-sm text-muted"
+           href="{% url 'blog:edit_profile' %}">
+          Редактировать профиль
+        </a>
+        <a class="btn btn-sm text-muted"
+           href="{% url 'password_change' %}">
+          Изменить пароль
+        </a>
+      </div>
+    {% endif %}
+  </small>
+
+  <h3 class="mb-5 text-center">
+    Публикации пользователя
+  </h3>
+
+  {% for post in page_obj %}
+    <article class="mb-5">
+      {% include "includes/post_card.html" %}
+    </article>
+  {% empty %}
+    <p class="text-center">Публикаций пока нет.</p>
+  {% endfor %}
+
+  {% include "includes/paginator.html" %}
+{% endblock %}
