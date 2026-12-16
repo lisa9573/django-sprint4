@@ -7,7 +7,6 @@ MODEL_NAME = 'cointegrated/rubert-tiny-toxicity'
 
 @cache
 def load_model():
-    import torch
     from transformers import (
         AutoModelForSequenceClassification,
         AutoTokenizer,
@@ -37,7 +36,6 @@ def get_toxicity_score(text: str) -> float:
     with torch.inference_mode():
         logits = model(**inputs).logits
         probabilities = torch.sigmoid(logits)[0]
-
         score = (
             1
             - probabilities[0] * (1 - probabilities[-1])
