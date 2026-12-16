@@ -1,17 +1,18 @@
 
 from functools import cache
 
-import torch
-from transformers import (
-    AutoModelForSequenceClassification,
-    AutoTokenizer,
-)
 
 MODEL_NAME = 'cointegrated/rubert-tiny-toxicity'
 
 
 @cache
 def load_model():
+    import torch
+    from transformers import (
+        AutoModelForSequenceClassification,
+        AutoTokenizer,
+    )
+
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModelForSequenceClassification.from_pretrained(
         MODEL_NAME,
@@ -22,6 +23,8 @@ def load_model():
 
 def get_toxicity_score(text: str) -> float:
     """Вернуть оценку токсичности от 0 до 1."""
+    import torch
+
     tokenizer, model = load_model()
 
     inputs = tokenizer(
