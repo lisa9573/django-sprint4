@@ -90,7 +90,6 @@ class Post(BaseModel):
     category = models.ForeignKey(
         Category,
         on_delete=models.SET_NULL,
-        blank=True,
         null=True,
         verbose_name='Категория',
     )
