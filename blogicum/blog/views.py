@@ -1,6 +1,8 @@
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -9,6 +11,8 @@ from .constants import POSTS_BY_PAGE
 from .forms import CommentForm, PostForm
 from .models import Category, Comment, Post
 from .utils import get_published_posts
+
+User = get_user_model()
 
 
 def index(request):
@@ -29,9 +33,7 @@ def category_posts(request, category_slug):
         slug=category_slug,
         is_published=True,
     )
-    posts = get_published_posts(
-        Post.objects.filter(category=category),
-    )
+    posts = get_published_posts(category.posts.all())
     paginator = Paginator(posts, POSTS_BY_PAGE)
     page_obj = paginator.get_page(request.GET.get('page'))
 
@@ -41,6 +43,41 @@ def category_posts(request, category_slug):
         {
             'category': category,
             'page_obj': page_obj,
+        },
+    )
+
+
+def profile(request, username):
+    profile_user = get_object_or_404(
+        User,
+        username=username,
+    )
+
+    posts = profile_user.posts.select_related(
+        'author',
+        'category',
+        'location',
+    ).annotate(
+        comment_count=Count('comments'),
+    ).order_by(
+        '-pub_date',
+    )
+
+    is_owner = request.user == profile_user
+
+    if not is_owner:
+        posts = get_published_posts(posts)
+
+    paginator = Paginator(posts, POSTS_BY_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(
+        request,
+        'blog/profile.html',
+        {
+            'profile': profile_user,
+            'page_obj': page_obj,
+            'is_owner': is_owner,
         },
     )
 

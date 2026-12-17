@@ -59,7 +59,7 @@ urlpatterns = [
     ),
     path(
         'profile/<str:username>/',
-        user_views.profile,
+        views.profile,
         name='profile',
     ),
 ]

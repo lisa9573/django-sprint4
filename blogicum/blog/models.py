@@ -9,15 +9,21 @@ from .constants import (
 )
 
 
-class BaseModel(models.Model):
+class CreatedAtModel(models.Model):
+    created_at = models.DateTimeField(
+        'Добавлено',
+        auto_now_add=True,
+    )
+
+    class Meta:
+        abstract = True
+
+
+class BaseModel(CreatedAtModel):
     is_published = models.BooleanField(
         'Опубликовано',
         default=True,
         help_text='Снимите галочку, чтобы скрыть публикацию.',
-    )
-    created_at = models.DateTimeField(
-        'Добавлено',
-        auto_now_add=True,
     )
 
     class Meta:
@@ -100,6 +106,7 @@ class Post(BaseModel):
     )
 
     class Meta:
+        default_related_name = 'posts'
         verbose_name = 'публикация'
         verbose_name_plural = 'Публикации'
 
@@ -107,11 +114,10 @@ class Post(BaseModel):
         return self.title[:CATEGORY_STR_LENGTH]
 
 
-class Comment(models.Model):
+class Comment(CreatedAtModel):
     post = models.ForeignKey(
         Post,
         on_delete=models.CASCADE,
-        related_name='comments',
         verbose_name='Публикация',
     )
     author = models.ForeignKey(
@@ -120,12 +126,9 @@ class Comment(models.Model):
         verbose_name='Автор комментария',
     )
     text = models.TextField('Текст')
-    created_at = models.DateTimeField(
-        'Добавлено',
-        auto_now_add=True,
-    )
 
     class Meta:
+        default_related_name = 'comments'
         ordering = ('created_at',)
         verbose_name = 'комментарий'
         verbose_name_plural = 'Комментарии'
